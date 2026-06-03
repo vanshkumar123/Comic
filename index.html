@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Love, Langar & Pan Masala - Animated Comic & Creator Studio</title>
+  
+  <!-- Premium Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:ital,wght@0,300;0,400;0,700;1,400&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- PDF & Image Generation CDNs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- Web App Shell -->
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation / Control Center -->
+    <header class="app-sidebar">
+      <div class="logo-area">
+        <h1>LOVE, LANGAR &amp;<br><span class="highlight">PAN MASALA</span></h1>
+        <p class="subtitle">A Questionable Rom-Com</p>
+      </div>
+      
+      <nav class="nav-menu">
+        <button id="btn-player-mode" class="nav-btn active">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          Animated Player
+        </button>
+        <button id="btn-grid-mode" class="nav-btn">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/></svg>
+          Book Layout (PDF)
+        </button>
+        <button id="btn-editor-mode" class="nav-btn">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+          Creator Studio
+        </button>
+      </nav>
+
+      <div class="audio-controls-panel">
+        <div class="panel-section-title">AUDIO ENGINE</div>
+        <div class="control-row">
+          <button id="btn-toggle-music" class="action-btn-sm toggle-btn">
+            <svg class="icon btn-music-icon-play" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+            Play Lofi Theme
+          </button>
+        </div>
+        <div class="control-row">
+          <label class="range-label">Sound FX:</label>
+          <button id="btn-toggle-sfx" class="action-btn-sm active toggle-btn">SFX Enabled</button>
+        </div>
+      </div>
+
+      <div class="export-actions">
+        <div class="panel-section-title">EXPORT COMIC</div>
+        <button id="btn-download-pdf" class="btn-primary">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+          Download PDF
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <p>Created by Antigravity AI</p>
+      </div>
+    </header>
+
+    <!-- Main Content Panel -->
+    <main class="app-main-content">
+
+      <!-- ================= PLAYBACK VIEW ================= -->
+      <section id="view-player" class="content-view active">
+        <div class="player-container">
+          
+          <!-- Animated Panel Screen -->
+          <div class="panel-stage-wrapper">
+            <div id="comic-panel-stage" class="comic-panel-stage">
+              <!-- Background layer (dynamic SVG) -->
+              <div id="stage-bg-layer" class="stage-bg-layer"></div>
+              
+              <!-- Character layers -->
+              <div id="stage-char-left" class="stage-char-layer char-left"></div>
+              <div id="stage-char-right" class="stage-char-layer char-right"></div>
+              <div id="stage-char-extra" class="stage-char-layer char-extra"></div>
+              
+              <!-- Dialogue Bubbles & Text overlay -->
+              <div id="stage-bubble-container" class="stage-bubble-container"></div>
+              
+              <!-- Captions -->
+              <div id="stage-caption-top" class="stage-caption narrative-caption top-caption hide"></div>
+              <div id="stage-caption-bottom" class="stage-caption narrative-caption bottom-caption hide"></div>
+              
+              <!-- Sound FX Graphic Overlay (e.g. THUD!) -->
+              <div id="stage-sfx-overlay" class="stage-sfx-overlay"></div>
+            </div>
+          </div>
+          
+          <!-- Progress & Autoplay Toolbar -->
+          <div class="player-toolbar">
+            <div class="timeline-slider-wrapper">
+              <span id="player-time-current">Panel 1</span>
+              <input type="range" id="player-progress-bar" min="1" max="38" value="1" step="1">
+              <span id="player-time-total">Panel 38</span>
+            </div>
+            
+            <div class="playback-controls">
+              <button id="btn-prev-panel" class="playback-btn" title="Previous Panel (Left Arrow)">
+                <svg viewBox="0 0 24 24"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z"/></svg>
+              </button>
+              
+              <button id="btn-play-autoplay" class="playback-btn play-btn" title="Toggle Autoplay (Spacebar)">
+                <svg class="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <svg class="icon-pause hide" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              </button>
+              
+              <button id="btn-next-panel" class="playback-btn" title="Next Panel (Right Arrow)">
+                <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+              </button>
+            </div>
+            
+            <div class="autoplay-speed-control">
+              <label for="select-play-speed">Reading Speed:</label>
+              <select id="select-play-speed">
+                <option value="16000">Slow (8 mins total)</option>
+                <option value="12000" selected>Normal (6 mins total)</option>
+                <option value="8000">Fast (4 mins total)</option>
+              </select>
+            </div>
+          </div>
+          
+          <!-- Scene Summary / Metadata Card -->
+          <div class="scene-info-card glass-panel">
+            <div class="scene-header">
+              <h2 id="scene-title">PAGE 1 – THE BHANDARA</h2>
+              <span id="scene-badge" class="badge">Panel 1 / 38</span>
+            </div>
+            <p id="scene-description">A crowded bhandara. People are sitting in rows waiting for prashad.</p>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ================= BOOK LAYOUT VIEW ================= -->
+      <section id="view-grid" class="content-view">
+        <div class="grid-view-header">
+          <h2>Comic Book Layout (8 Pages, 38 Panels)</h2>
+          <p>Print-ready compilation. You can customize dialogs in the Creator Studio and download this sheet as a high-resolution PDF in color.</p>
+        </div>
+        
+        <div id="comic-book-container" class="comic-book-container">
+          <!-- Dynamically populated page wrappers -->
+        </div>
+      </section>
+
+      <!-- ================= CREATOR STUDIO VIEW ================= -->
+      <section id="view-editor" class="content-view">
+        <div class="editor-workspace">
+          
+          <!-- Live Preview Arena (Left) -->
+          <div class="editor-preview-column">
+            <h3>Panel Live Preview</h3>
+            <div class="panel-stage-wrapper mini-preview">
+              <div id="editor-panel-stage" class="comic-panel-stage">
+                <!-- Layers mirror the player but are targetable by editor controls -->
+                <div id="edit-bg-layer" class="stage-bg-layer"></div>
+                <div id="edit-char-left" class="stage-char-layer char-left"></div>
+                <div id="edit-char-right" class="stage-char-layer char-right"></div>
+                <div id="edit-char-extra" class="stage-char-layer char-extra"></div>
+                <div id="edit-bubble-container" class="stage-bubble-container"></div>
+                <div id="edit-caption-top" class="stage-caption narrative-caption top-caption hide"></div>
+                <div id="edit-caption-bottom" class="stage-caption narrative-caption bottom-caption hide"></div>
+                <div id="edit-sfx-overlay" class="stage-sfx-overlay"></div>
+              </div>
+            </div>
+            
+            <div class="editor-help-card glass-panel">
+              <h4>Creator Guide</h4>
+              <ul>
+                <li>Modify panel backgrounds, character scale/position, text content, and bubble shapes.</li>
+                <li>Changes are saved dynamically to memory (and persist via localStorage).</li>
+                <li>Your customized panels will show up instantly in both the **Animated Player** and the printable **Book Layout PDF**.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Controls panel (Right) -->
+          <div class="editor-controls-column glass-panel">
+            <div class="editor-header">
+              <h3>Panel Control Station</h3>
+              <div class="control-group inline">
+                <label for="edit-panel-selector">Select Panel:</label>
+                <select id="edit-panel-selector">
+                  <!-- Generated options 1 to 38 -->
+                </select>
+              </div>
+            </div>
+            
+            <div class="editor-tabs">
+              <button class="editor-tab-btn active" data-tab="tab-scene">Scene &amp; Text</button>
+              <button class="editor-tab-btn" data-tab="tab-rajesh">Rajesh</button>
+              <button class="editor-tab-btn" data-tab="tab-vipaksha">Vipaksha</button>
+              <button class="editor-tab-btn" data-tab="tab-extra">Extra Char</button>
+            </div>
+
+            <!-- Tab Content: Scene & Text -->
+            <div id="tab-scene" class="editor-tab-content active">
+              <div class="control-group">
+                <label for="edit-bg-select">Panel Background:</label>
+                <select id="edit-bg-select">
+                  <option value="bhandara">Bhandara (Page 1)</option>
+                  <option value="gurudwara">Gurudwara Langar (Page 2)</option>
+                  <option value="bedroom_rajesh">Rajesh's Bedroom (Page 3)</option>
+                  <option value="bedroom_vipaksha">Vipaksha's Bedroom (Page 3)</option>
+                  <option value="parking">University Parking (Page 4)</option>
+                  <option value="cafe">Cozy Café (Page 5)</option>
+                  <option value="wall">Campus Wall (Page 6)</option>
+                  <option value="classroom">Exam Center (Page 7)</option>
+                  <option value="lake_sunset">Lake at Sunset (Page 7-8)</option>
+                </select>
+              </div>
+
+              <div class="control-group">
+                <label for="edit-caption-1">Top Narrative Caption:</label>
+                <textarea id="edit-caption-1" rows="2" placeholder="Caption text..."></textarea>
+              </div>
+
+              <div class="control-group">
+                <label for="edit-caption-2">Bottom Narrative Caption:</label>
+                <textarea id="edit-caption-2" rows="2" placeholder="Caption text..."></textarea>
+              </div>
+
+              <div class="control-group">
+                <label for="edit-sfx-text">SFX Overlay Text (e.g. THUD!):</label>
+                <input type="text" id="edit-sfx-text" placeholder="SFX Sound... e.g. SPLASH!">
+              </div>
+            </div>
+
+            <!-- Tab Content: Rajesh -->
+            <div id="tab-rajesh" class="editor-tab-content">
+              <div class="control-group checkbox-row">
+                <input type="checkbox" id="edit-rajesh-show">
+                <label for="edit-rajesh-show">Show Rajesh in this panel</label>
+              </div>
+              
+              <div class="control-group">
+                <label for="edit-rajesh-pose">Rajesh Pose/Expression:</label>
+                <select id="edit-rajesh-pose">
+                  <option value="neutral">Neutral/Attentive</option>
+                  <option value="smiling">Smiling/Happy</option>
+                  <option value="nervous">Nervous/Blushing</option>
+                  <option value="shocked">Shocked</option>
+                  <option value="falling">Falling/Splashing</option>
+                  <option value="running">Running/Serving</option>
+                  <option value="sitting">Sitting (Temple/Langar)</option>
+                  <option value="spitting">Spitting Pan Masala</option>
+                  <option value="drowning">Drowning in Lake</option>
+                </select>
+              </div>
+
+              <div class="control-group">
+                <label for="edit-rajesh-text">Rajesh Dialogue/Thought:</label>
+                <textarea id="edit-rajesh-text" rows="2" placeholder="Rajesh says..."></textarea>
+              </div>
+
+              <div class="control-group">
+                <label for="edit-rajesh-bubble">Bubble Type:</label>
+                <select id="edit-rajesh-bubble">
+                  <option value="speech">Speech Bubble</option>
+                  <option value="thought">Thought Bubble</option>
+                  <option value="exclam">Action/Shouting Bubble</option>
+                  <option value="none">No Bubble (Text Only)</option>
+                </select>
+              </div>
+
+              <div class="control-group-sliders">
+                <div class="slider-row">
+                  <label>Position X (%)</label>
+                  <input type="range" id="edit-rajesh-x" min="0" max="100" value="25">
+                  <span id="val-rajesh-x">25%</span>
+                </div>
+                <div class="slider-row">
+                  <label>Position Y (%)</label>
+                  <input type="range" id="edit-rajesh-y" min="0" max="100" value="0">
+                  <span id="val-rajesh-y">0%</span>
+                </div>
+                <div class="slider-row">
+                  <label>Scale (%)</label>
+                  <input type="range" id="edit-rajesh-scale" min="30" max="150" value="90">
+                  <span id="val-rajesh-scale">90%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab Content: Vipaksha -->
+            <div id="tab-vipaksha" class="editor-tab-content">
+              <div class="control-group checkbox-row">
+                <input type="checkbox" id="edit-vipaksha-show">
+                <label for="edit-vipaksha-show">Show Vipaksha in this panel</label>
+              </div>
+              
+              <div class="control-group">
+                <label for="edit-vipaksha-pose">Vipaksha Pose/Expression:</label>
+                <select id="edit-vipaksha-pose">
+                  <option value="neutral">Neutral/Patient</option>
+                  <option value="smiling">Smiling/Amused</option>
+                  <option value="eating">Eating Hot Halwa (AHHH!)</option>
+                  <option value="kicking">Kicking</option>
+                  <option value="standing">Standing/Explaining</option>
+                  <option value="sitting">Sitting (Temple/Langar)</option>
+                  <option value="sitting_smiling">Sitting &amp; Smiling</option>
+                </select>
+              </div>
+
+              <div class="control-group">
+                <label for="edit-vipaksha-text">Vipaksha Dialogue/Thought:</label>
+                <textarea id="edit-vipaksha-text" rows="2" placeholder="Vipaksha says..."></textarea>
+              </div>
+
+              <div class="control-group">
+                <label for="edit-vipaksha-bubble">Bubble Type:</label>
+                <select id="edit-vipaksha-bubble">
+                  <option value="speech">Speech Bubble</option>
+                  <option value="thought">Thought Bubble</option>
+                  <option value="exclam">Action/Shouting Bubble</option>
+                  <option value="none">No Bubble (Text Only)</option>
+                </select>
+              </div>
+
+              <div class="control-group-sliders">
+                <div class="slider-row">
+                  <label>Position X (%)</label>
+                  <input type="range" id="edit-vipaksha-x" min="0" max="100" value="75">
+                  <span id="val-vipaksha-x">75%</span>
+                </div>
+                <div class="slider-row">
+                  <label>Position Y (%)</label>
+                  <input type="range" id="edit-vipaksha-y" min="0" max="100" value="0">
+                  <span id="val-vipaksha-y">0%</span>
+                </div>
+                <div class="slider-row">
+                  <label>Scale (%)</label>
+                  <input type="range" id="edit-vipaksha-scale" min="30" max="150" value="90">
+                  <span id="val-vipaksha-scale">90%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab Content: Extra Character -->
+            <div id="tab-extra" class="editor-tab-content">
+              <div class="control-group checkbox-row">
+                <input type="checkbox" id="edit-extra-show">
+                <label for="edit-extra-show">Show Extra Character (Friend)</label>
+              </div>
+
+              <div class="control-group">
+                <label for="edit-extra-text">Friend Dialogue/Thought:</label>
+                <textarea id="edit-extra-text" rows="2" placeholder="Friend says..."></textarea>
+              </div>
+
+              <div class="control-group">
+                <label for="edit-extra-bubble">Bubble Type:</label>
+                <select id="edit-extra-bubble">
+                  <option value="speech">Speech Bubble</option>
+                  <option value="thought">Thought Bubble</option>
+                  <option value="exclam">Action/Shouting Bubble</option>
+                  <option value="none">No Bubble (Text Only)</option>
+                </select>
+              </div>
+
+              <div class="control-group-sliders">
+                <div class="slider-row">
+                  <label>Position X (%)</label>
+                  <input type="range" id="edit-extra-x" min="0" max="100" value="50">
+                  <span id="val-extra-x">50%</span>
+                </div>
+                <div class="slider-row">
+                  <label>Position Y (%)</label>
+                  <input type="range" id="edit-extra-y" min="0" max="100" value="0">
+                  <span id="val-extra-y">0%</span>
+                </div>
+                <div class="slider-row">
+                  <label>Scale (%)</label>
+                  <input type="range" id="edit-extra-scale" min="30" max="150" value="85">
+                  <span id="val-extra-scale">85%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Editor Action Buttons -->
+            <div class="editor-actions">
+              <button id="btn-save-panel" class="btn-primary">Save Changes</button>
+              <button id="btn-reset-panel" class="btn-secondary">Reset Panel</button>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- Loading & Exporting overlays -->
+  <div id="loading-overlay" class="overlay hide">
+    <div class="loader-spinner"></div>
+    <p id="loading-text">Compiling PDF pages... please wait</p>
+  </div>
+
+  <!-- Main JavaScript File -->
+  <script src="app.js"></script>
+</body>
+</html>
